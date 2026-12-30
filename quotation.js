@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxt77du4hmIL16QPBt4tzfninkHxlw_B3jNHa_UPcJFMbAx7m1bq0XN10C8KhG-qFcDUA/exec';
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzLOEuC9wUATEayBgAslSR07RY3k6UE8ow4CEXZiXoJMO2zdZ6416tAUF0B1C6iK3txYw/exec';
 
   const modeLoadBtn = document.getElementById('modeLoadBtn');
   const modeManualBtn = document.getElementById('modeManualBtn');
