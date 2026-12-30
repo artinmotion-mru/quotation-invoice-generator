@@ -45,15 +45,23 @@ document.addEventListener('DOMContentLoaded', () => {
       loadingOverlay.classList.add('active');
 
       try {
-        const response = await fetch(`${WEB_APP_URL}?year=${selectedYear}`);
+        const response = await fetch(`${WEB_APP_URL}?year=${encodeURIComponent(selectedYear)}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
         const result = await response.json();
-        
+
         if (result.error) {
           showToast(result.error);
           return;
         }
 
-        const matchedRow = result.find(r => r.rowId === rowIdInput);
+        const matchedRow = result.find(r => String(r.rowId).trim() === rowIdInput);
 
         if (!matchedRow) {
           showToast(`Row ID ${rowIdInput} not found in the ${selectedYear} sheet.`);
