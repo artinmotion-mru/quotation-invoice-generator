@@ -62,6 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const matchedRow = result.find(r => String(r.rowId).trim() === rowIdInput);
+        console.log("Raw date from Google Sheets:", matchedRow.date);
+        console.log("Full matched row:", matchedRow);
 
         if (!matchedRow) {
           showToast(`Row ID ${rowIdInput} not found in the ${selectedYear} sheet.`);
