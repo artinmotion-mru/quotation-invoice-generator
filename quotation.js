@@ -61,14 +61,17 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        const matchedRow = result.find(r => String(r.rowId).trim() === rowIdInput);
-        console.log("Raw date from Google Sheets:", matchedRow.date);
-        console.log("Full matched row:", matchedRow);
-
+        const matchedRow = result.find(
+          r => String(r.rowId).trim() === rowIdInput
+        );
+        
         if (!matchedRow) {
           showToast(`Row ID ${rowIdInput} not found in the ${selectedYear} sheet.`);
           return;
         }
+        
+        console.log("Raw date from Google Sheets:", matchedRow.date);
+        console.log("Full matched row:", matchedRow);
 
         if (matchedRow.client) {
           document.getElementById('clientName').value = matchedRow.client;
@@ -85,11 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const downpayment = parseFloat(matchedRow['amount_paid_/_downpayment']) || 0;
         document.getElementById('advancePayment').value = downpayment;
 
-        let showDate = getMauritiusCurrentDate();
-
-        if (matchedRow.date) {
-          showDate = normalizeSheetDate(matchedRow.date);
-        }
+        const showDate = matchedRow.date || getMauritiusCurrentDate();
 
         sampleShows.length = 0;
         sampleShows.push({
@@ -160,37 +159,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return new Date().toISOString().split('T')[0];
     }
   }
-
-  // Normalize Google Sheets dates to Mauritius timezone
-function normalizeSheetDate(value) {
-  if (!value) return '';
-
-  const rawDate = String(value).trim();
-
-  // If already YYYY-MM-DD, preserve the original date
-  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-    return rawDate;
-  }
-
-  const date = new Date(rawDate);
-
-  if (isNaN(date.getTime())) {
-    return rawDate.split('T')[0];
-  }
-
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Indian/Mauritius',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(date);
-
-  const year = parts.find(p => p.type === 'year').value;
-  const month = parts.find(p => p.type === 'month').value;
-  const day = parts.find(p => p.type === 'day').value;
-
-  return `${year}-${month}-${day}`;
-}
 
   const dateInput = document.getElementById('quoteDate');
   if (dateInput && !dateInput.value) {
