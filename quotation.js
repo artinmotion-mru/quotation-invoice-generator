@@ -84,8 +84,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('advancePayment').value = downpayment;
 
         let showDate = getMauritiusCurrentDate();
+
         if (matchedRow.date) {
-          showDate = matchedRow.date.split('T')[0];
+          showDate = normalizeSheetDate(matchedRow.date);
         }
 
         sampleShows.length = 0;
@@ -157,6 +158,37 @@ document.addEventListener('DOMContentLoaded', () => {
       return new Date().toISOString().split('T')[0];
     }
   }
+
+  // Normalize Google Sheets dates to Mauritius timezone
+function normalizeSheetDate(value) {
+  if (!value) return '';
+
+  const rawDate = String(value).trim();
+
+  // If already YYYY-MM-DD, preserve the original date
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    return rawDate;
+  }
+
+  const date = new Date(rawDate);
+
+  if (isNaN(date.getTime())) {
+    return rawDate.split('T')[0];
+  }
+
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Indian/Mauritius',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+
+  const year = parts.find(p => p.type === 'year').value;
+  const month = parts.find(p => p.type === 'month').value;
+  const day = parts.find(p => p.type === 'day').value;
+
+  return `${year}-${month}-${day}`;
+}
 
   const dateInput = document.getElementById('quoteDate');
   if (dateInput && !dateInput.value) {
